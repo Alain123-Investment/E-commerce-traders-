@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin · E-commerce Traders</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #6d28d9;
+      --primary-dark: #5b21b6;
+      --success: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    /* LOGIN */
+    .login-wrap {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
+      background: radial-gradient(ellipse at top, #1e1b4b 0%, #0f172a 60%);
+    }
+    .login-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 36px 32px; width: 100%; max-width: 400px;
+    }
+    .login-card h1 { font-size: 22px; font-weight: 800; text-align: center; margin-bottom: 4px; }
+    .login-card .sub { text-align: center; color: var(--muted); font-size: 13px; margin-bottom: 28px; }
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--muted); }
+    .form-control {
+      width: 100%; padding: 12px 14px; border: 1.5px solid var(--border); border-radius: 10px;
+      background: #0f172a; color: var(--text); font-size: 15px; font-family: inherit; outline: none;
+    }
+    .form-control:focus { border-color: var(--primary); }
+    .btn {
+      width: 100%; padding: 13px; border: none; border-radius: 10px; font-size: 15px;
+      font-weight: 600; font-family: inherit; cursor: pointer; transition: 0.2s;
+    }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-sm { width: auto; padding: 8px 14px; font-size: 13px; border-radius: 8px; }
+    .btn-danger { background: var(--danger); color: white; }
+    .btn-success { background: var(--success); color: white; }
+    .btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .error-msg { background: #7f1d1d; color: #fecaca; padding: 10px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 16px; display: none; }
+
+    /* APP */
+    .app { display: none; }
+    .app.active { display: block; }
+    .topbar {
+      background: var(--card); border-bottom: 1px solid var(--border);
+      padding: 14px 24px; display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 50;
+    }
+    .topbar h1 { font-size: 18px; font-weight: 700; }
+    .topbar h1 span { color: var(--primary); }
+    .topbar-right { display: flex; align-items: center; gap: 12px; }
+    .admin-badge {
+      background: #4c1d95; color: #c4b5fd; padding: 4px 10px; border-radius: 20px;
+      font-size: 12px; font-weight: 600;
+    }
+
+    .container { max-width: 1200px; margin: 0 auto; padding: 24px 16px; }
+
+    .stats {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px; margin-bottom: 28px;
+    }
+    .stat-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 18px;
+    }
+    .stat-card .label { font-size: 12px; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .stat-card .value { font-size: 24px; font-weight: 800; }
+    .stat-card .value.purple { color: #a78bfa; }
+    .stat-card .value.green { color: var(--success); }
+    .stat-card .value.amber { color: var(--warning); }
+    .stat-card .value.red { color: var(--danger); }
+
+    .panel {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      margin-bottom: 24px; overflow: hidden;
+    }
+    .panel-header {
+      padding: 16px 20px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    }
+    .panel-header h2 { font-size: 16px; font-weight: 700; }
+    .panel-body { padding: 0; overflow-x: auto; }
+
+    .search-box {
+      padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px;
+      background: #0f172a; color: var(--text); font-size: 13px; width: 200px; outline: none;
+    }
+    .search-box:focus { border-color: var(--primary); }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th {
+      text-align: left; padding: 12px 16px; color: var(--muted); font-weight: 600;
+      font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px;
+      border-bottom: 1px solid var(--border); white-space: nowrap;
+    }
+    td {
+      padding: 12px 16px; border-bottom: 1px solid var(--border); white-space: nowrap;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(109, 40, 217, 0.08); }
+
+    .badge {
+      display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 600;
+    }
+    .badge-rw { background: #1e3a5f; color: #93c5fd; }
+    .badge-ug { background: #14532d; color: #86efac; }
+
+    .actions { display: flex; gap: 6px; }
+    .actions button { padding: 6px 10px; font-size: 12px; border-radius: 6px; border: none; cursor: pointer; font-weight: 600; font-family: inherit; }
+    .btn-edit { background: #312e81; color: #a5b4fc; }
+    .btn-del { background: #7f1d1d; color: #fca5a5; }
+
+    .empty { text-align: center; padding: 40px; color: var(--muted); font-size: 14px; }
+
+    /* Modal */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 100;
+      display: none; align-items: center; justify-content: center; padding: 20px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 28px 24px; width: 100%; max-width: 420px;
+    }
+    .modal h3 { font-size: 18px; margin-bottom: 16px; }
+    .modal .form-group { margin-bottom: 14px; }
+    .modal-actions { display: flex; gap: 10px; margin-top: 20px; }
+    .modal-actions .btn { flex: 1; }
+
+    .toast {
+      position: fixed; top: 20px; right: 20px; background: #166534; color: white;
+      padding: 12px 20px; border-radius: 10px; font-size: 14px; font-weight: 500;
+      z-index: 200; transform: translateX(120%); transition: 0.3s; max-width: 90%;
+    }
+    .toast.show { transform: translateX(0); }
+    .toast.err { background: #991b1b; }
+
+    .tabs { display: flex; gap: 4px; padding: 12px 16px 0; border-bottom: 1px solid var(--border); }
+    .tab {
+      padding: 10px 16px; background: none; border: none; color: var(--muted);
+      font-size: 13px; font-weight: 600; cursor: pointer; border-bottom: 2px solid transparent;
+      font-family: inherit; margin-bottom: -1px;
+    }
+    .tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+    .loading { text-align: center; padding: 60px; color: var(--muted); }
+    .spinner {
+      width: 32px; height: 32px; border: 3px solid var(--border);
+      border-top-color: var(--primary); border-radius: 50%;
+      animation: spin 0.8s linear infinite; margin: 0 auto 12px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+  <!-- ADMIN LOGIN -->
+  <div class="login-wrap" id="loginScreen">
+    <div class="login-card">
+      <h1>🔐 Admin Panel</h1>
+      <p class="sub">E-commerce Traders · Secure Admin Login</p>
+      <div class="error-msg" id="loginError"></div>
+      <form onsubmit="handleAdminLogin(event)">
+        <div class="form-group">
+          <label>Admin Username</label>
+          <input type="text" class="form-control" id="adminUser" placeholder="admin" required autocomplete="username">
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" class="form-control" id="adminPass" placeholder="••••••••" required autocomplete="current-password">
+        </div>
+        <button type="submit" class="btn btn-primary" id="adminLoginBtn">Login to Admin</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ADMIN APP -->
+  <div class="app" id="adminApp">
+    <div class="topbar">
+      <h1><span>E-commerce</span> Traders · Admin</h1>
+      <div class="topbar-right">
+        <span class="admin-badge" id="adminNameBadge">Admin</span>
+        <button class="btn btn-sm btn-ghost" onclick="handleAdminLogout()">Logout</button>
+      </div>
+    </div>
+
+    <div class="container">
+      <!-- Stats -->
+      <div class="stats">
+        <div class="stat-card">
+          <div class="label">Total Users</div>
+          <div class="value purple" id="statUsers">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Total Balance</div>
+          <div class="value green" id="statBalance">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Total Invested</div>
+          <div class="value amber" id="statInvested">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Total Withdrawn</div>
+          <div class="value red" id="statWithdrawn">0</div>
+        </div>
+      </div>
+
+      <!-- Users Panel -->
+      <div class="panel">
+        <div class="panel-header">
+          <h2>👥 Users</h2>
+          <input type="text" class="search-box" id="userSearch" placeholder="Search username / email..." oninput="filterUsers()">
+        </div>
+        <div class="panel-body">
+          <div id="usersLoading" class="loading"><div class="spinner"></div>Loading users...</div>
+          <table id="usersTable" style="display:none">
+            <thead>
+              <tr>
+                <th>Username</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Country</th>
+                <th>Balance</th>
+                <th>Invested</th>
+                <th>Withdrawn</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="usersBody"></tbody>
+          </table>
+          <div id="usersEmpty" class="empty" style="display:none">No users found</div>
+        </div>
+      </div>
+
+      <!-- Transactions Panel -->
+      <div class="panel">
+        <div class="panel-header">
+          <h2>📋 Recent Transactions</h2>
+        </div>
+        <div class="tabs">
+          <button class="tab active" onclick="switchTxTab(this, 'all')">All</button>
+          <button class="tab" onclick="switchTxTab(this, 'deposit')">Deposits</button>
+          <button class="tab" onclick="switchTxTab(this, 'withdrawal')">Withdrawals</button>
+          <button class="tab" onclick="switchTxTab(this, 'investment')">Investments</button>
+        </div>
+        <div class="panel-body">
+          <div id="txLoading" class="loading"><div class="spinner"></div>Loading...</div>
+          <table id="txTable" style="display:none">
+            <thead>
+              <tr>
+                <th>Type</th>
+                <th>User UID</th>
+                <th>Amount</th>
+                <th>Phone</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody id="txBody"></tbody>
+          </table>
+          <div id="txEmpty" class="empty" style="display:none">No transactions yet</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Balance Modal -->
+  <div class="modal-bg" id="editModal">
+    <div class="modal">
+      <h3>Edit User Balance</h3>
+      <p style="color:var(--muted);font-size:13px;margin-bottom:16px" id="editUserLabel"></p>
+      <div class="form-group">
+        <label style="color:var(--muted);font-size:13px">Balance</label>
+        <input type="number" class="form-control" id="editBalance" min="0">
+      </div>
+      <div class="form-group">
+        <label style="color:var(--muted);font-size:13px">Earnings</label>
+        <input type="number" class="form-control" id="editEarnings" min="0">
+      </div>
+      <div class="form-group">
+        <label style="color:var(--muted);font-size:13px">Invested</label>
+        <input type="number" class="form-control" id="editInvested" min="0">
+      </div>
+      <div class="form-group">
+        <label style="color:var(--muted);font-size:13px">Withdrawn</label>
+        <input type="number" class="form-control" id="editWithdrawn" min="0">
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" onclick="closeEditModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="saveUserEdit()">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import {
+      getFirestore, collection, getDocs, doc, updateDoc, deleteDoc
+    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+    import {
+      getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDDCItYNrsHQDOEa_Z5VIlc5-XphWz4FdI",
+      authDomain: "e-commerce-1eda2.firebaseapp.com",
+      projectId: "e-commerce-1eda2",
+      storageBucket: "e-commerce-1eda2.firebasestorage.app",
+      messagingSenderId: "944946989011",
+      appId: "1:944946989011:web:f8e4799b8d49eef1051126",
+      measurementId: "G-9J0ZTHNNTN"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const auth = getAuth(app);
+
+    // Admin identity is restricted to this Firebase Authentication account.
+    const ADMIN_UID = "4FZC0cdyJWVC6ypYMVLEKHDd3gS2";
+    const ADMIN_EMAIL = "nellysandra046@gmail.com";
+
+    let allUsers = [];
+    let allTx = [];
+    let currentTxFilter = 'all';
+    let editingUid = null;
+    let adminSession = null;
+
+    // ========== AUTHENTICATION / SESSION ==========
+    function showLoginError(message) {
+      const errEl = document.getElementById('loginError');
+      errEl.textContent = message;
+      errEl.style.display = 'block';
+    }
+
+    function showApp() {
+      document.getElementById('loginScreen').style.display = 'none';
+      document.getElementById('adminApp').classList.add('active');
+      document.getElementById('adminNameBadge').textContent = 'Administrator';
+    }
+
+    function showLogin() {
+      document.getElementById('adminApp').classList.remove('active');
+      document.getElementById('loginScreen').style.display = 'flex';
+    }
+
+    window.handleAdminLogin = async function(e) {
+      e.preventDefault();
+      const btn = document.getElementById('adminLoginBtn');
+      const errEl = document.getElementById('loginError');
+      errEl.style.display = 'none';
+      btn.disabled = true;
+      btn.textContent = 'Checking...';
+
+      const username = document.getElementById('adminUser').value.trim().toLowerCase();
+      const password = document.getElementById('adminPass').value;
+
+      try {
+        if (username !== 'admin') {
+          throw new Error('Invalid admin username or password.');
+        }
+
+        const credential = await signInWithEmailAndPassword(auth, ADMIN_EMAIL, password);
+        if (!credential.user || credential.user.uid !== ADMIN_UID) {
+          await signOut(auth);
+          throw new Error('This account is not authorized as administrator.');
+        }
+
+        adminSession = { username: 'admin', name: 'Administrator' };
+        showApp();
+        await loadData();
+        showToast('Welcome, Administrator');
+      } catch (err) {
+        console.error('Admin login error:', err);
+        let message = err.message || 'Login failed.';
+        if (err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password' ||
+            err.code === 'auth/user-not-found') {
+          message = 'Password is incorrect or the admin account was not found.';
+        } else if (err.code === 'auth/too-many-requests') {
+          message = 'Too many attempts. Please wait and try again.';
+        } else if (err.code === 'auth/network-request-failed') {
+          message = 'Network error. Check your internet connection.';
+        }
+        showLoginError(message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Login to Admin';
+      }
+    };
+
+    window.handleAdminLogout = async function() {
+      try { await signOut(auth); } catch (err) { console.error(err); }
+      adminSession = null;
+      showLogin();
+      document.getElementById('adminPass').value = '';
+    };
+
+    // Restore only a verified Firebase Auth session. Never trust sessionStorage.
+    onAuthStateChanged(auth, async (user) => {
+      if (user && user.uid === ADMIN_UID && user.email === ADMIN_EMAIL) {
+        adminSession = { username: 'admin', name: 'Administrator' };
+        showApp();
+        await loadData();
+      } else {
+        adminSession = null;
+        if (user) await signOut(auth);
+        showLogin();
+      }
+    });
+
+    // ========== DATA ==========
+    async function loadData() {
+      await Promise.all([loadUsers(), loadTransactions()]);
+    }
+
+    async function loadUsers() {
+      document.getElementById('usersLoading').style.display = 'block';
+      document.getElementById('usersTable').style.display = 'none';
+      document.getElementById('usersEmpty').style.display = 'none';
+
+      try {
+        const snap = await getDocs(collection(db, 'users'));
+        allUsers = [];
+        snap.forEach(d => allUsers.push({ uid: d.id, ...d.data() }));
+        allUsers.sort((a, b) => (b.balance || 0) - (a.balance || 0));
+        renderUsers(allUsers);
+        updateStats();
+      } catch (err) {
+        console.error(err);
+        document.getElementById('usersLoading').innerHTML = '<p style="color:#fca5a5">Error loading users. Check Firestore rules.</p>';
+      }
+    }
+
+    async function loadTransactions() {
+      document.getElementById('txLoading').style.display = 'block';
+      document.getElementById('txTable').style.display = 'none';
+      document.getElementById('txEmpty').style.display = 'none';
+
+      try {
+        const snap = await getDocs(collection(db, 'transactions'));
+        allTx = [];
+        snap.forEach(d => {
+          const data = d.data();
+          allTx.push({
+            id: d.id,
+            ...data,
+            date: data.createdAt?.toDate ? data.createdAt.toDate() : null
+          });
+        });
+        allTx.sort((a, b) => (b.date || 0) - (a.date || 0));
+        renderTx();
+      } catch (err) {
+        console.error(err);
+        document.getElementById('txLoading').innerHTML = '<p style="color:#fca5a5">Error loading transactions.</p>';
+      }
+    }
+
+    function updateStats() {
+      document.getElementById('statUsers').textContent = allUsers.length;
+      let bal = 0, inv = 0, wd = 0;
+      allUsers.forEach(u => {
+        bal += Number(u.balance || 0);
+        inv += Number(u.invested || 0);
+        wd += Number(u.withdrawn || 0);
+      });
+      document.getElementById('statBalance').textContent = bal.toLocaleString();
+      document.getElementById('statInvested').textContent = inv.toLocaleString();
+      document.getElementById('statWithdrawn').textContent = wd.toLocaleString();
+    }
+
+    function renderUsers(list) {
+      document.getElementById('usersLoading').style.display = 'none';
+      if (!list.length) {
+        document.getElementById('usersTable').style.display = 'none';
+        document.getElementById('usersEmpty').style.display = 'block';
+        return;
+      }
+      document.getElementById('usersEmpty').style.display = 'none';
+      document.getElementById('usersTable').style.display = 'table';
+
+      document.getElementById('usersBody').innerHTML = list.map(u => {
+        const cur = u.currency || '';
+        const countryBadge = u.country === 'RW'
+          ? '<span class="badge badge-rw">Rwanda</span>'
+          : u.country === 'UG'
+            ? '<span class="badge badge-ug">Uganda</span>'
+            : (u.country || '—');
+        return `<tr>
+          <td><strong>${esc(u.username || '—')}</strong></td>
+          <td>${esc(u.email || '—')}</td>
+          <td>${esc(u.phone || '—')}</td>
+          <td>${countryBadge}</td>
+          <td>${cur} ${Number(u.balance || 0).toLocaleString()}</td>
+          <td>${cur} ${Number(u.invested || 0).toLocaleString()}</td>
+          <td>${cur} ${Number(u.withdrawn || 0).toLocaleString()}</td>
+          <td class="actions">
+            <button class="btn-edit" onclick="openEdit('${u.uid}')">Edit</button>
+            <button class="btn-del" onclick="deleteUser('${u.uid}', '${esc(u.username || '')}')">Delete</button>
+          </td>
+        </tr>`;
+      }).join('');
+    }
+
+    window.filterUsers = function() {
+      const q = document.getElementById('userSearch').value.trim().toLowerCase();
+      if (!q) { renderUsers(allUsers); return; }
+      renderUsers(allUsers.filter(u =>
+        (u.username || '').toLowerCase().includes(q) ||
+        (u.email || '').toLowerCase().includes(q) ||
+        (u.phone || '').includes(q)
+      ));
+    };
+
+    function renderTx() {
+      document.getElementById('txLoading').style.display = 'none';
+      let list = allTx;
+      if (currentTxFilter !== 'all') {
+        list = allTx.filter(t => t.type === currentTxFilter);
+      }
+      if (!list.length) {
+        document.getElementById('txTable').style.display = 'none';
+        document.getElementById('txEmpty').style.display = 'block';
+        return;
+      }
+      document.getElementById('txEmpty').style.display = 'none';
+      document.getElementById('txTable').style.display = 'table';
+
+      document.getElementById('txBody').innerHTML = list.slice(0, 50).map(t => {
+        const typeColor = t.type === 'deposit' ? '#86efac' : t.type === 'withdrawal' ? '#fca5a5' : '#fcd34d';
+        const dateStr = t.date ? t.date.toLocaleString() : '—';
+        return `<tr>
+          <td><span style="color:${typeColor};font-weight:600;text-transform:capitalize">${esc(t.type || '—')}</span></td>
+          <td style="font-size:11px;color:var(--muted)">${esc((t.uid || '').slice(0, 12))}…</td>
+          <td>${t.currency || ''} ${Number(t.amount || 0).toLocaleString()}</td>
+          <td>${esc(t.phone || '—')}</td>
+          <td style="font-size:12px;color:var(--muted)">${dateStr}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    window.switchTxTab = function(btn, filter) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+      currentTxFilter = filter;
+      renderTx();
+    };
+
+    // ========== EDIT ==========
+    window.openEdit = function(uid) {
+      const u = allUsers.find(x => x.uid === uid);
+      if (!u) return;
+      editingUid = uid;
+      document.getElementById('editUserLabel').textContent = `${u.username} · ${u.email}`;
+      document.getElementById('editBalance').value = u.balance || 0;
+      document.getElementById('editEarnings').value = u.earnings || 0;
+      document.getElementById('editInvested').value = u.invested || 0;
+      document.getElementById('editWithdrawn').value = u.withdrawn || 0;
+      document.getElementById('editModal').classList.add('open');
+    };
+
+    window.closeEditModal = function() {
+      document.getElementById('editModal').classList.remove('open');
+      editingUid = null;
+    };
+
+    window.saveUserEdit = async function() {
+      if (!editingUid) return;
+      try {
+        await updateDoc(doc(db, 'users', editingUid), {
+          balance: Number(document.getElementById('editBalance').value) || 0,
+          earnings: Number(document.getElementById('editEarnings').value) || 0,
+          invested: Number(document.getElementById('editInvested').value) || 0,
+          withdrawn: Number(document.getElementById('editWithdrawn').value) || 0
+        });
+        showToast('User updated successfully');
+        closeEditModal();
+        await loadUsers();
+      } catch (err) {
+        console.error(err);
+        showToast('Update failed: ' + err.message, true);
+      }
+    };
+
+    window.deleteUser = async function(uid, username) {
+      if (!confirm(`Delete user "${username}"?\nThis cannot be undone.`)) return;
+      try {
+        // Delete user profile
+        await deleteDoc(doc(db, 'users', uid));
+        // Try delete username map
+        if (username) {
+          try { await deleteDoc(doc(db, 'usernames', username.toLowerCase())); } catch(e) {}
+        }
+        showToast('User deleted');
+        await loadUsers();
+      } catch (err) {
+        console.error(err);
+        showToast('Delete failed: ' + err.message, true);
+      }
+    };
+
+    // ========== HELPERS ==========
+    function esc(s) {
+      const d = document.createElement('div');
+      d.textContent = s;
+      return d.innerHTML;
+    }
+
+    function showToast(msg, isErr) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.className = 'toast show' + (isErr ? ' err' : '');
+      setTimeout(() => t.classList.remove('show'), 3000);
+    }
+
+    // Init
+    if (!checkSession()) {
+      // stay on login
+    }
+  </script>
+</body>
+</html>
